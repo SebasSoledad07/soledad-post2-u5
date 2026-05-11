@@ -10,11 +10,6 @@ import java.util.stream.Collectors;
 @WebServlet("/catalogo")
 public class CatalogoServlet extends HttpServlet {
     private List<Producto> catalogo;
-
-    public List<Producto> getCatalogo() {
-        return catalogo;
-    }
-
     @Override
     public void init() {
         catalogo = new ArrayList<>(Arrays.asList(
@@ -31,7 +26,9 @@ public class CatalogoServlet extends HttpServlet {
                 new Producto(6, "Webcam HD", "Periféricos", 95000,
                         12)
         ));
+        // Exponer el catálogo en el contexto para que otros componentes lo puedan usar
         getServletContext().setAttribute("catalogo", catalogo);
+        System.out.println("Catálogo inicializado con " + catalogo.size() + " productos.");
     }
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse
@@ -39,10 +36,18 @@ public class CatalogoServlet extends HttpServlet {
             throws ServletException, IOException {
         String busqueda = req.getParameter("q");
         String categoria = req.getParameter("cat");
+        // Asegurarse de que el catálogo esté inicializado (fallback desde ServletContext)
+        if (catalogo == null) {
+            @SuppressWarnings("unchecked")
+            List<Producto> ctxCatalogo = (List<Producto>) getServletContext().getAttribute("catalogo");
+            catalogo = ctxCatalogo != null ? ctxCatalogo : Collections.emptyList();
+        }
+
         List<Producto> resultado = catalogo.stream()
-                .filter(p -> busqueda == null || busqueda.trim().isEmpty() || p.getNombre().toLowerCase()
+                .filter(p -> busqueda == null || busqueda.isBlank() ||
+                        p.getNombre().toLowerCase()
                                 .contains(busqueda.toLowerCase()))
-                .filter(p -> categoria == null || categoria.trim().isEmpty() ||
+                .filter(p -> categoria == null || categoria.isBlank() ||
                         p.getCategoria().equals(categoria))
                 .collect(Collectors.toList());
         // Extraer categorías únicas para el filtro
@@ -56,5 +61,6 @@ public class CatalogoServlet extends HttpServlet {
         req.setAttribute("catActual", categoria);
         req.getRequestDispatcher("/WEB-INF/views/catalogo.jsp")
                 .forward(req, resp);
+
     }
 }

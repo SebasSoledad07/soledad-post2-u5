@@ -61,7 +61,6 @@ public class CarritoServlet extends HttpServlet {
                 .forward(req, resp);
     }
     private Producto obtenerProducto(int id) {
-        // En un proyecto real se consultaría la base de datos
         @SuppressWarnings("unchecked")
         List<Producto> catalogo = (List<Producto>) getServletContext()
                 .getAttribute("catalogo");

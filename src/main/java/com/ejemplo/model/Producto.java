@@ -1,5 +1,8 @@
 package com.ejemplo.model;
 
+import java.text.NumberFormat;
+import java.util.Locale;
+
 public class Producto {
     private int id;
     private String nombre;
@@ -18,4 +21,7 @@ public class Producto {
     public String getCategoria() { return categoria; }
     public double getPrecio() { return precio; }
     public int getStock() { return stock; }
+    public String getPrecioFormateado() {
+        return NumberFormat.getCurrencyInstance(Locale.US).format(precio);
+    }
 }
